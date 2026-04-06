@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'notifications.dart';
 
 class NotesPage extends StatefulWidget {
  const NotesPage({super.key});
@@ -47,8 +48,16 @@ class _NotesPageState extends State<NotesPage> {
    try {
      await _col.add({
        'description': text,
-       'createdAt': FieldValue.serverTimestamp(),
-     });
+       'createdAt': 
+       FieldValue.serverTimestamp()})
+     .then(
+           (note) => Notifications.show(
+             id: note.id.hashCode,
+             title: 'Nota criada',
+             body: text,
+             payload: note.id,
+           ),
+         );
      createController.clear();
    } catch (e) {
      setState(() => message = 'Erro: $e');
@@ -114,6 +123,7 @@ class _NotesPageState extends State<NotesPage> {
      if (editingId == docId) _cancelInlineEdit();
    }
  }
+
 
  @override
  Widget build(BuildContext context) {
